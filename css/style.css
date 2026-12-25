@@ -1,0 +1,181 @@
+/* The same dark neon look as Logic Four: cyan for 1, pink for 0. */
+
+@font-face {
+  font-family: Gabarito;
+  src: url("../fonts/gabarito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --ground: #08010f;
+  --deep: #180a2a;
+  --raised: #29153f;
+  --line: #57447a;
+  --text: #f3ecff;
+  --soft: #a796c9;
+  --one: #37e6ff;
+  --zero: #ff3fa4;
+  --hurry: #ffd23f;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { display: flex; flex-direction: column; height: 100dvh; min-height: 30rem; margin: 0; overflow-x: hidden; background: var(--ground); color: var(--text); font: 500 1.0625rem/1.4 Gabarito, system-ui, sans-serif; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: 0.45; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.bit-1 { color: var(--one); }
+.bit-0 { color: var(--zero); }
+
+/* ---------- Top ---------- */
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem; }
+.top h1 { font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+.top nav { display: flex; gap: 0.5rem; }
+.top nav button { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 2rem; background: var(--deep); white-space: nowrap; }
+.top nav button:hover:not(:disabled) { background: var(--raised); }
+#pause-button { min-width: 6.2rem; }
+.top #sound-button { display: grid; place-items: center; width: 2.75rem; padding: 0; }
+#sound-button svg { width: 1.5rem; }
+#sound-button path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#sound-button[aria-pressed="true"] .muted, #sound-button[aria-pressed="false"] .waves { display: none; }
+
+/* ---------- Game ---------- */
+
+.game { flex: 1; min-height: 0; display: grid; grid-template-columns: 11rem minmax(0, 34rem) 11rem; justify-content: center; gap: 2rem; width: 100%; padding: 0 1.5rem 1.25rem; }
+.stats { display: flex; flex-direction: column; gap: 1.6rem; padding-top: 2.6rem; }
+.stats dt { color: var(--soft); }
+.stats dd { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#progress { display: flex; gap: 0.3rem; margin-top: 0.5rem; }
+#progress i { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--raised); }
+#progress .done { background: var(--one); }
+#multiplier { margin-left: 0.5rem; color: var(--hurry); }
+
+.machine { --bits: 4; --tile: 5.4rem; display: flex; flex-direction: column; min-height: 0; }
+#message { min-height: 1.6rem; white-space: nowrap; margin-bottom: 0.5rem; text-align: center; color: var(--soft); font-size: 1.15rem; line-height: 1.6rem; }
+
+/* The bits, the guides and the rows of the pile share these columns. */
+#guides, .row, #switches { display: grid; grid-template-columns: repeat(var(--bits), minmax(0, 1fr)) 4.2rem; }
+
+#well { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 3px solid var(--line); border-top: 0; border-radius: 0 0 1rem 1rem; background: linear-gradient(#08010f, #12061f); }
+#guides { position: absolute; inset: 0; }
+#guides i { border-right: 1px solid #1d0f30; }
+#limit { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--line); }
+.danger #limit { border-color: var(--hurry); }
+#pile, #falling { position: absolute; inset: 0; }
+
+.tile { position: absolute; top: 0; display: grid; place-items: center; width: var(--tile); height: 10%; will-change: transform; }
+.tile { font-size: clamp(1.5rem, 4.6dvh, 2.5rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile::before { content: ""; position: absolute; z-index: -1; inset: 3px 0; border: 3px solid var(--text); border-radius: 0.8rem; background: var(--raised); }
+.tile.hurry { color: var(--ground); }
+.tile.hurry::before { border-color: var(--hurry); background: var(--hurry); }
+
+.row { position: absolute; left: 0; right: 0; height: 10%; align-items: stretch; animation: land 0.2s ease-out; }
+.row .cell, .row b { display: grid; place-items: center; font-size: clamp(1rem, 3.2dvh, 1.6rem); font-weight: 800; line-height: 1; }
+.cell { margin: 2px; border-radius: 0.4rem; background: var(--deep); }
+.row b { color: var(--text); font-variant-numeric: tabular-nums; }
+@keyframes land { from { transform: translateY(-30%); } }
+
+.points, .ring, .spark { position: absolute; pointer-events: none; font-weight: 800; }
+.points { color: var(--hurry); font-size: 1.6rem; }
+.ring { width: 4rem; height: 4rem; border: 4px solid var(--one); border-radius: 50%; }
+.spark { font-size: 1.7rem; }
+
+#banner { position: absolute; top: 26%; left: 0; right: 0; opacity: 0; pointer-events: none; text-align: center; font-size: clamp(2rem, 7dvh, 3.4rem); font-weight: 900; line-height: 1; }
+#banner.show { animation: banner 1.3s ease-out; }
+@keyframes banner {
+  0% { opacity: 0; transform: scale(0.7); }
+  15%, 65% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-1rem); }
+}
+.shake { animation: shake 0.3s; }
+@keyframes shake {
+  20% { transform: translateX(-6px); } 40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
+}
+
+/* Hides the numbers, so a pause is not extra time to think */
+.is-paused #falling { visibility: hidden; }
+#paused { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; background: rgb(8 1 15 / 0.85); }
+#paused p { font-size: 2.2rem; font-weight: 800; }
+#paused button { min-height: 3.2rem; padding: 0 2rem; border-radius: 2rem; background: var(--one); color: var(--ground); font-weight: 800; }
+
+/* ---------- The bits ---------- */
+
+#switches { margin-top: 0.7rem; padding: 0 3px; }
+.switch { display: grid; justify-items: center; gap: 0.25rem; margin: 0 3px; padding: 0.35rem 0 0.4rem; border-radius: 1rem; background: var(--deep); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .switch:hover { background: var(--raised); } }
+.worth { font-size: 1.35rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.digit { display: grid; place-items: center; width: calc(100% - 0.8rem); height: clamp(3rem, 9dvh, 4.8rem); border: 3px solid var(--zero); border-radius: 0.75rem; color: var(--zero); font-size: clamp(1.8rem, 5.5dvh, 2.9rem); font-weight: 800; line-height: 1; }
+.on .digit { border-color: var(--one); background: var(--one); color: var(--ground); }
+.switch:active .digit { transform: scale(0.94); }
+.key { color: var(--soft); font-size: 0.95rem; line-height: 1.2; }
+@media (hover: none) { .key { display: none; } }
+.total { align-self: center; text-align: center; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- Windows ---------- */
+
+dialog { width: min(30rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 1.6rem; border: 0; border-radius: 1.4rem; background: var(--deep); color: var(--text); }
+dialog::backdrop { background: rgb(5 0 12 / 0.75); }
+dialog h2 { margin-bottom: 0.4rem; font-size: 1.7rem; font-weight: 800; }
+dialog h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+dialog p, dialog ol { margin-bottom: 1rem; }
+dialog ol { padding-left: 1.3em; }
+dialog li { margin-bottom: 0.3rem; }
+dialog button { min-height: 3rem; padding: 0 1.1rem; border-radius: 0.8rem; background: var(--raised); font-weight: 700; }
+dialog button:hover, dialog button.main { background: var(--one); color: var(--ground); }
+dialog button.plain { padding: 0; background: none; color: var(--text); font-weight: 500; text-decoration: underline; }
+.starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 0.8rem; }
+.starts button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 6.6rem; padding: 0.6rem 0.3rem; font-weight: 500; }
+.starts b { font-size: 1.5rem; font-weight: 800; }
+.starts .record { font-size: 0.9rem; min-height: 1.3em; }
+.small { color: var(--soft); font-size: 0.95rem; }
+.last-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+#new-game .last-row { justify-content: space-between; }
+#over-score { margin-bottom: 0.2rem; color: var(--one); font-size: 3.4rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+#missed { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.3rem 1rem; margin-bottom: 1.3rem; padding: 0; list-style: none; font-weight: 800; }
+#missed li { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; }
+#missed span { color: var(--soft); font-weight: 500; letter-spacing: 0.08em; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin-bottom: 1rem; }
+.keys dt { font-weight: 800; }
+
+/* ---------- Tablets and phones: the numbers go above the well ---------- */
+
+@media (max-width: 60rem) {
+  .top { gap: 0.5rem; padding: 0.6rem 0.75rem; }
+  .top h1 { font-size: 1.15rem; }
+  .top nav { gap: 0.35rem; }
+  .top nav button { min-height: 2.75rem; padding: 0 0.75rem; font-size: 0.95rem; }
+  #pause-button { min-width: 5.2rem; }
+  .game { grid-template-columns: minmax(0, 34rem); grid-template-rows: auto minmax(0, 1fr); gap: 0.2rem; padding: 0 0.6rem max(0.6rem, env(safe-area-inset-bottom)); }
+  .stats { flex-direction: row; justify-content: space-between; gap: 0.5rem; padding: 0 0.3rem; }
+  .stats dt { font-size: 0.85rem; line-height: 1.2; }
+  .stats dd { font-size: 1.35rem; }
+  #progress { gap: 0.15rem; margin-top: 0.15rem; }
+  #progress i { width: 0.35rem; height: 0.35rem; }
+  .stats > div { min-width: 3.6rem; }
+  .machine { --tile: 4.6rem; }
+  #guides, .row, #switches { grid-template-columns: repeat(var(--bits), minmax(0, 1fr)) 3.1rem; }
+  #message { margin-bottom: 0.2rem; font-size: 1rem; }
+  .switch { margin: 0 2px; border-radius: 0.8rem; }
+  .worth { font-size: min(1.15rem, 34vw / var(--bits)); }
+  .tile { font-size: clamp(1.05rem, 3.3dvh, 2.2rem); }
+  .digit { width: calc(100% - 0.4rem); border-width: 2px; font-size: min(50vw / var(--bits), 5.5dvh, 2.9rem); }
+  .total { font-size: 1.5rem; }
+}
+@media (max-width: 26rem) {
+  .top { gap: 0.3rem; }
+  .top h1 { font-size: 1rem; }
+  .top nav button { padding: 0 0.55rem; font-size: 0.85rem; }
+  .top nav button:not(#sound-button) { min-width: 0; line-height: 1.05; }
+  #new-game-button, #help-button { max-width: 4rem; white-space: normal !important; }
+  .top #sound-button { flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake, .row { animation: none; }
+  #banner.show { animation-timing-function: steps(1); }
+}
